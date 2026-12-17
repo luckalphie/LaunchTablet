@@ -42,8 +42,9 @@ struct LauncherLayout: Codable, Equatable {
     /// 独立迁移标记，兼容已保存的手动布局；浏览器网页图标只自动收拢一次，之后仍可自行整理。
     var browserGroupingVersion = 0
     var userDirectoryGroupingVersion = 0
+    var systemCategoryGroupingVersion = 0
 
-    enum CodingKeys: String, CodingKey { case items, hiddenApplicationIDs, organizationVersion, isManuallyArranged, installationDates, browserGroupingVersion, userDirectoryGroupingVersion }
+    enum CodingKeys: String, CodingKey { case items, hiddenApplicationIDs, organizationVersion, isManuallyArranged, installationDates, browserGroupingVersion, userDirectoryGroupingVersion, systemCategoryGroupingVersion }
     init(items: [LauncherItem] = [], hiddenApplicationIDs: Set<String> = [], organizationVersion: Int = 0, isManuallyArranged: Bool = false) {
         self.items = items
         self.hiddenApplicationIDs = hiddenApplicationIDs
@@ -60,6 +61,7 @@ struct LauncherLayout: Codable, Equatable {
         installationDates = try values.decodeIfPresent([String: Date].self, forKey: .installationDates) ?? [:]
         browserGroupingVersion = try values.decodeIfPresent(Int.self, forKey: .browserGroupingVersion) ?? 0
         userDirectoryGroupingVersion = try values.decodeIfPresent(Int.self, forKey: .userDirectoryGroupingVersion) ?? 0
+        systemCategoryGroupingVersion = try values.decodeIfPresent(Int.self, forKey: .systemCategoryGroupingVersion) ?? 0
     }
 
     /// 类似 Java 的聚合更新入口：迁移、安装时间记忆和布局对账集中在一起，View 不处理持久化规则。
@@ -85,7 +87,7 @@ struct LauncherLayout: Codable, Equatable {
         if !isManuallyArranged && organizationVersion == 1 && removeMissing {
             organizeDefault(applications: ordered)
         } else {
-            let categories = Dictionary(uniqueKeysWithValues: ordered.compactMap { app in app.category.map { (app.id, $0) } })
+            let categories = Dictionary(uniqueKeysWithValues: ordered.compactMap { app in app.layoutCategory.map { (app.id, $0) } })
             let directories = Dictionary(uniqueKeysWithValues: ordered.compactMap { app in app.userDirectory.map { (app.id, $0) } })
             reconcile(applicationIDs: ordered.map(\.id), removeMissing: removeMissing, categoryByID: categories, directoryByID: directories)
             if browserGroupingVersion == 0 && removeMissing {
@@ -95,6 +97,12 @@ struct LauncherLayout: Codable, Equatable {
             if userDirectoryGroupingVersion == 0 && removeMissing {
                 groupUserDirectoryApplications(directoryByID: directories)
                 userDirectoryGroupingVersion = 1
+            }
+            if systemCategoryGroupingVersion == 0 && removeMissing {
+                releaseThirdPartyApplicationsFromSystemCategories(
+                    systemApplicationIDs: Set(ordered.filter(\.isAppleApplication).map(\.id))
+                )
+                systemCategoryGroupingVersion = 1
             }
         }
     }
@@ -148,7 +156,7 @@ struct LauncherLayout: Codable, Equatable {
                     directoryIndices[directory] = result.count
                     result.append(LauncherItem(id: "user-directory:" + directory, applicationIDs: [application.id], folderName: directory))
                 }
-            } else if let category = application.category {
+            } else if let category = application.layoutCategory {
                 if let index = folderIndices[category] {
                     result[index].applicationIDs.append(application.id)
                 } else {
@@ -163,7 +171,32 @@ struct LauncherLayout: Codable, Equatable {
         organizationVersion = 1
         browserGroupingVersion = 1
         userDirectoryGroupingVersion = 1
+        systemCategoryGroupingVersion = 1
         isManuallyArranged = false
+    }
+
+    /// 系统分类文件夹只保留 Apple 应用；旧版本自动放入的第三方应用迁回主网格并保持相对顺序。
+    private mutating func releaseThirdPartyApplicationsFromSystemCategories(systemApplicationIDs: Set<String>) {
+        var result: [LauncherItem] = []
+        for item in items {
+            guard let category = item.folderCategory, category.isSystemCategory else {
+                result.append(item)
+                continue
+            }
+            let retainedIDs = item.applicationIDs.filter { systemApplicationIDs.contains($0) }
+            let releasedIDs = item.applicationIDs.filter { !systemApplicationIDs.contains($0) }
+            guard !releasedIDs.isEmpty else {
+                result.append(item)
+                continue
+            }
+            if !retainedIDs.isEmpty {
+                var folder = item
+                folder.applicationIDs = retainedIDs
+                result.append(folder)
+            }
+            result.append(contentsOf: releasedIDs.map(LauncherItem.application))
+        }
+        items = result
     }
 
     /// 只迁移平铺和系统分类中的应用，自建文件夹与隐藏状态由用户控制。

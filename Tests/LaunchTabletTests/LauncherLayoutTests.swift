@@ -156,13 +156,15 @@ import Testing
             InstalledApplication(id: "third-new", url: URL(fileURLWithPath: "/Applications/New.app"), name: "New", searchTerms: "new", installationDate: date2, category: .other),
             InstalledApplication(id: "apple-tool", url: URL(fileURLWithPath: "/System/Applications/Terminal.app"), name: "Terminal", searchTerms: "terminal", isAppleApplication: true, installationDate: date2, category: .utilities),
             InstalledApplication(id: "third-old", url: URL(fileURLWithPath: "/Applications/Old.app"), name: "Old", searchTerms: "old", installationDate: date1, category: .other),
-            InstalledApplication(id: "game", url: URL(fileURLWithPath: "/Applications/Game.app"), name: "Game", searchTerms: "game", installationDate: date1, category: .games)
+            InstalledApplication(id: "game", url: URL(fileURLWithPath: "/System/Applications/Game.app"), name: "Game", searchTerms: "game", isAppleApplication: true, installationDate: date1, category: .games)
         ]
         var layout = LauncherLayout(items: apps.map { .application($0.id) })
         layout.organizeDefault(applications: apps)
-        #expect(layout.items.map(\.folderName) == ["工具", "游戏", "其它"])
-        #expect(layout.items[0].applicationIDs == ["apple-tool"])
-        #expect(layout.items[2].applicationIDs == ["third-old", "third-new"])
+        #expect(layout.items.map(\.folderName) == ["游戏", "工具", nil, nil])
+        #expect(layout.items[0].applicationIDs == ["game"])
+        #expect(layout.items[1].applicationIDs == ["apple-tool"])
+        #expect(layout.items[2].applicationIDs == ["third-old"])
+        #expect(layout.items[3].applicationIDs == ["third-new"])
         let before = layout
         layout.organizeDefault(applications: apps.reversed())
         #expect(layout == before)

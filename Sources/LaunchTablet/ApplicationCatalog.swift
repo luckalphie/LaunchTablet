@@ -17,6 +17,12 @@ struct InstalledApplication: Identifiable, Sendable {
     /// 用户应用目录中的第一层子目录；启动器目前只支持一层文件夹。
     let userDirectory: String?
 
+    /// 系统自动分类只处理 Apple 应用；网页应用文件夹仍由来源目录独立决定。
+    var layoutCategory: ApplicationCategory? {
+        guard let category else { return nil }
+        return category.isSystemCategory && !isAppleApplication ? nil : category
+    }
+
     init(id: String, url: URL, name: String, searchTerms: String, isAppleApplication: Bool = false, installationDate: Date? = nil, category: ApplicationCategory? = nil, userDirectory: String? = nil, localizedNames: [String: String] = [:], sortName: String? = nil) {
         self.id = id
         self.url = url
@@ -76,6 +82,7 @@ enum ApplicationCategory: String, Codable, Sendable {
     }
 
     var isBrowserFolder: Bool { self == .edge || self == .chrome }
+    var isSystemCategory: Bool { self == .utilities || self == .games || self == .other }
 
     static func browserFolder(in path: String) -> Self? {
         // 使用来源目录而不是 bundle ID 前缀识别，避免把 Edge/Chrome 浏览器本体也归进网页应用文件夹。
@@ -92,23 +99,14 @@ enum ApplicationCategory: String, Codable, Sendable {
 
     static func from(bundleCategory: String?, path: String, isApple: Bool, bundleID: String) -> Self? {
         if let browser = browserFolder(in: path) { return browser }
+        guard isApple else { return nil }
         let value = bundleCategory?.lowercased() ?? ""
         // App Store 游戏类别既有 games，也有 board-games、role-playing-games 等子类别。
         if value.hasPrefix("public.app-category."), value == "public.app-category.games" || value.hasSuffix("-games") {
             return .games
         }
-        if isApple {
-            // 系统自带 Utilities 放进原版常见的“其它”，App Store、设置、快捷指令等常用应用留在主网格。
-            return path.contains("/Utilities/") || bundleID == "com.apple.helpviewer" ? .other : nil
-        }
-        if value == "public.app-category.utilities" || value == "public.app-category.developer-tools" || path.contains("/Utilities/") {
-            return .utilities
-        }
-        let parent = URL(fileURLWithPath: path).deletingLastPathComponent().lastPathComponent.lowercased()
-        if ["工具", "utilities", "tools"].contains(parent) { return .utilities }
-        if ["游戏", "games"].contains(parent) { return .games }
-        if ["其它", "其他", "other"].contains(parent) { return .other }
-        return nil
+        // 系统自带 Utilities 放进原版常见的“其它”，App Store、设置、快捷指令等常用应用留在主网格。
+        return path.contains("/Utilities/") || bundleID == "com.apple.helpviewer" ? .other : nil
     }
 }
 

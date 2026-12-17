@@ -13,7 +13,7 @@ APP="$ROOT/dist/LaunchTablet.app"
 BUNDLE_ID="com.local.launchtablet"
 DISPLAY_NAME="LaunchTablet"
 # 与 WebHub 一致使用三段版本号：新功能增加第二位，修复增加第三位。打包时可由环境变量覆盖。
-VERSION="${LAUNCHTABLET_VERSION:-1.1.0}"
+VERSION="${LAUNCHTABLET_VERSION:-1.1.1}"
 printf '%s\n' "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || {
     echo "Invalid version: $VERSION (expected major.minor.patch)." >&2
     exit 2

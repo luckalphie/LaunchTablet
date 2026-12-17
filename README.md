@@ -2,7 +2,7 @@
 
 [简体中文](README.zh-CN.md)
 
-A native macOS app launcher built with SwiftUI and AppKit, designed for large displays. The latest release is **1.1.0**; packaged builds target **Apple Silicon**, with a minimum deployment target of macOS 14. This page describes the current source; see the release notes for the published package.
+A native macOS app launcher built with SwiftUI and AppKit, designed for large displays. The latest release is **1.1.1**; packaged builds target **Apple Silicon**, with a minimum deployment target of macOS 14. This page describes the current source; see the release notes for the published package.
 
 This is an independent community project and is not affiliated with or endorsed by Apple. The interface supports English and Simplified Chinese, following the system by default with an instant language switch in Settings.
 
@@ -19,7 +19,7 @@ The preview renders the actual interface offscreen using sample apps, without pe
 - Horizontal pagination, search by name or pinyin, keyboard navigation, and layered Escape handling.
 - Drag apps or folders to reorder with insertion guides. Drop onto folders, hover to open them, or move apps between folders. Escape cancels the drag. Layout and hidden apps are saved locally.
 - The launcher settles from 112% scale to its normal size when opened, and enlarges while fading out when dismissed. Folder and hidden-app transitions also respect Reduce Motion.
-- Default folders for utilities, games, and system helpers. Web apps from Edge Apps and Chrome Apps directories get separate browser folders.
+- Automatic category folders are used only for Apple system apps, such as system utilities and games. Third-party apps remain on the main grid; web apps from Edge Apps and Chrome Apps directories and subdirectories of `~/Applications` keep their dedicated folders. Existing third-party apps inside automatic category folders move back to the main grid in their original relative order.
 - Apps in subdirectories of `~/Applications` are grouped by their first-level directory; deeper directories share that folder because nested launcher folders are not supported. Existing custom folders and hidden apps are preserved during migration.
 - Changes in application directories and their subdirectories trigger a background refresh; newly installed apps join the current layout automatically.
 - Apple apps appear first; third-party apps use an estimated installation order. Manual arrangements are preserved.
@@ -52,13 +52,13 @@ The internal secondary-display test build is produced by `sh scripts/build-app.s
 
 Download the DMG and optional SHA-256 checksum from [GitHub Releases](https://github.com/luckalphie/LaunchTablet/releases/latest). Open the DMG, drag LaunchTablet into Applications, eject the image, and launch the installed copy. Quit the previous version before replacing it.
 
-The 1.1.0 package is ad hoc signed and **not notarized**. macOS may block a downloaded copy; after trying to open it, use **System Settings → Privacy & Security → Open Anyway** if you trust the sender. There is no need to disable system security.
+The 1.1.1 package is ad hoc signed and **not notarized**. macOS may block a downloaded copy; after trying to open it, use **System Settings → Privacy & Security → Open Anyway** if you trust the sender. There is no need to disable system security.
 
 ## Automatic updates
 
-Starting with 1.1.0, LaunchTablet embeds Sparkle 2.9.6 and checks the signed update feed at `https://github.com/luckalphie/LaunchTablet/releases/latest/download/appcast.xml`. When a new version is available, Sparkle verifies its EdDSA signature and guides you through downloading and installing it. The same check is available from **Check for Updates…** in the application menu and menu bar menu. Test builds use a separate bundle identifier and do not run the updater.
+Starting with 1.1.1, LaunchTablet embeds Sparkle 2.9.6 and checks the signed update feed at `https://github.com/luckalphie/LaunchTablet/releases/latest/download/appcast.xml`. When a new version is available, Sparkle verifies its EdDSA signature and guides you through downloading and installing it. The same check is available from **Check for Updates…** in the application menu and menu bar menu. Test builds use a separate bundle identifier and do not run the updater.
 
-The 1.0.4 and earlier packages do not contain Sparkle, so install 1.1.0 manually once. Later updates can be installed from inside the app. To publish an update, build the intended version, run `sh scripts/prepare-update.sh` on a Mac holding Sparkle's `cn.webhub.updates` signing key, and upload both `LaunchTablet-<version>.zip` and `appcast.xml` from `dist/update-<version>/` to the matching GitHub release. Keep the private signing key backed up; losing it prevents existing installations from trusting future updates.
+The 1.0.4 and earlier packages do not contain Sparkle, so install 1.1.1 manually once. Later updates can be installed from inside the app. To publish an update, build the intended version, run `sh scripts/prepare-update.sh` on a Mac holding Sparkle's `cn.webhub.updates` signing key, and upload both `LaunchTablet-<version>.zip` and `appcast.xml` from `dist/update-<version>/` to the matching GitHub release. Keep the private signing key backed up; losing it prevents existing installations from trusting future updates.
 
 ## Status and limitations
 
