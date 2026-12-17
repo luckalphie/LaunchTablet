@@ -1,6 +1,8 @@
 # 参与开发
 
-欢迎提交问题反馈与 Pull Request。当前正式版本为 1.0.1，后续改动请说明兼容性和验证范围。
+欢迎提交问题反馈与 Pull Request。当前开发版本为 1.1.0，后续改动请说明兼容性和验证范围。
+
+版本号规则与 WebHub 一致：新增功能增加第二位，修复缺陷增加第三位；`CFBundleShortVersionString` 与 `CFBundleVersion` 使用相同版本值。
 
 ## 开发环境
 

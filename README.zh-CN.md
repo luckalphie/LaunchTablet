@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-面向大屏幕的 macOS 原生应用启动器，使用 SwiftUI + AppKit。最新发布版本为 **1.0.4**，安装包面向 **Apple 芯片 Mac**，最低部署目标为 macOS 14。本页面介绍当前源码，已发布安装包的功能以 Release 说明为准。
+面向大屏幕的 macOS 原生应用启动器，使用 SwiftUI + AppKit。最新发布版本为 **1.1.0**，安装包面向 **Apple 芯片 Mac**，最低部署目标为 macOS 14。本页面介绍当前源码，已发布安装包的功能以 Release 说明为准。
 
 这是社区独立项目，与 Apple 无隶属或背书关系。
 
@@ -20,6 +20,8 @@ Apple、Microsoft Edge、Google Chrome 等品牌名称和预览中的应用图�
 
 从 [GitHub Releases](https://github.com/luckalphie/LaunchTablet/releases/latest) 下载 DMG，将 LaunchTablet 拖入 Applications，推出镜像后打开。升级前先退出旧版本。安装包同时提供 SHA-256 校验文件。
 
+1.1.0 起内置 Sparkle 自动更新，更新源为 `https://github.com/luckalphie/LaunchTablet/releases/latest/download/appcast.xml`。发现新版本后，Sparkle 会验证 EdDSA 签名并引导下载和安装；也可从应用菜单或菜单栏的“检查更新…”手动发起检查。1.0.4 及更早版本尚未包含 Sparkle，需要手动安装一次 1.1.0，之后的版本可在应用内更新。
+
 ## 启动
 
 使用 Swift 6 工具链和配套的 macOS SDK。源码运行：在仓库目录执行 `sh scripts/run.sh`。
@@ -28,7 +30,11 @@ Apple、Microsoft Edge、Google Chrome 等品牌名称和预览中的应用图�
 
 日常使用只需 `dist/LaunchTablet.app`。内部副屏验收使用 `sh scripts/build-app.sh --test-secondary`，测试包生成到 `.build/ui-testing/LaunchTablet.app`，不放进交付目录。测试包使用独立应用标识，固定在副屏显示，副屏断开时不回退主屏；测试布局单独保存在 `.build/ui-testing/layout.json`，且不注册全局快捷键，避免干扰正式版本。
 
-生成分发安装包：执行 `sh scripts/build-dmg.sh`，生成 `dist/LaunchTablet-<版本>-<构建号>-arm64.dmg` 及 SHA-256 校验文件。DMG 包含正式应用、Applications 快捷入口和安装说明，适用于 Apple 芯片（M 系列）Mac，要求 macOS 14 或更高版本。
+生成分发安装包：执行 `sh scripts/build-dmg.sh`，生成 `dist/LaunchTablet-<版本>-arm64.dmg` 及 SHA-256 校验文件。DMG 包含正式应用、Applications 快捷入口和安装说明，适用于 Apple 芯片（M 系列）Mac，要求 macOS 14 或更高版本。
+
+版本号规则与 WebHub 一致：新增功能增加第二位（例如 1.0.4 → 1.1.0），修复缺陷增加第三位（例如 1.1.0 → 1.1.1）；`CFBundleShortVersionString` 与 `CFBundleVersion` 使用同一个版本值。本地构建可通过 `LAUNCHTABLET_VERSION` 指定其他版本号。
+
+准备 Sparkle 更新包：在持有 `cn.webhub.updates` 签名密钥的 Mac 上先构建目标版本，再执行 `sh scripts/prepare-update.sh`。脚本在 `dist/update-<版本>/` 生成 `LaunchTablet-<版本>.zip` 和带 EdDSA 签名的 `appcast.xml`；将两者一起上传到对应 GitHub Release。请妥善备份更新私钥，丢失后现有安装将无法信任后续更新。
 
 脚本通过 `xcrun` 使用当前选中的 Xcode 或 Command Line Tools，不会自动切换开发者目录或绑定某一版本 SDK。可以用 `xcode-select -p`、`xcrun swift --version` 和 `xcrun --sdk macosx --show-sdk-path` 检查环境。调用方设置的 `DEVELOPER_DIR` 和 `SDKROOT` 会被保留。
 
@@ -92,7 +98,7 @@ Apple、Microsoft Edge、Google Chrome 等品牌名称和预览中的应用图�
 
 执行 `sh scripts/test.sh` 运行 Swift Testing 检查，覆盖中英文资源完整性、语言优先级、即时切换、旧布局迁移、分页、Esc 优先级、光标与网格导航、惯性处理、排序、文件夹、空位投放和持久化。测试使用临时目录，不修改日常布局。
 
-1.0.4 安装包采用本地临时签名，尚未经过 Apple Developer ID 签名与公证；首次打开下载的应用可能被系统拦截，可按包内说明在“隐私与安全性”中允许打开。
+1.1.0 安装包采用本地临时签名，尚未经过 Apple Developer ID 签名与公证；首次打开下载的应用可能被系统拦截，可按包内说明在“隐私与安全性”中允许打开。
 
 ## 测试状态与已知限制
 
@@ -106,7 +112,7 @@ Apple、Microsoft Edge、Google Chrome 等品牌名称和预览中的应用图�
 
 应用读取本机应用目录、名称、图标、类别及日期，用于显示与搜索；读取当前显示器壁纸生成模糊背景。应用列表、搜索词及壁纸不会上传，本项目没有联网、遥测或统计代码。
 
-图标由系统读取并缓存在内存中；排列、隐藏状态、文件夹名和安装日期写入 `~/Library/Application Support/LaunchTablet/layout.json`。快捷键、界面语言和网格显示范围保存在系统用户偏好中；改变显示范围不修改排列。无 bundle ID 的应用会以本机路径作为标识，因此反馈问题前请先检查布局文件中的个人信息。
+图标由系统读取并缓存在内存中；排列、隐藏状态、文件夹名和安装日期写入 `~/Library/Application Support/LaunchTablet/layout.json`。快捷键、界面语言和网格显示范围保存在系统用户偏好中；改变显示范围不修改排列。无 bundle ID 的应用会以本机路径作为标识，因此反馈问题前请先检查布局文件中的个人信息。应用不包含遥测或统计分析；Sparkle 会访问 GitHub Releases 获取更新信息并下载更新包。
 
 使用 Carbon 注册指定的全局快捷键；普通键盘与滚轮事件仅在启动器进程内处理，不需要授予“辅助功能”“输入监控”或“屏幕录制”权限。受系统保护、权限不足的应用目录或壁纸可能无法读取，程序会保留既有布局或使用默认背景。
 

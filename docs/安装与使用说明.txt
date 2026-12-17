@@ -1,4 +1,4 @@
-LaunchTablet 1.0.4
+LaunchTablet 1.1.0
 
 适用系统
 macOS 14 或更高版本，Apple 芯片（M 系列）Mac。
@@ -7,6 +7,13 @@ macOS 14 或更高版本，Apple 芯片（M 系列）Mac。
 1. 将 LaunchTablet.app 拖到旁边的 Applications（应用程序）文件夹。
 2. 安装后推出此磁盘映像，从“应用程序”中打开 LaunchTablet。
 3. 更新旧版本前，请先在 LaunchTablet 设置中退出，再替换应用。
+
+自动更新
+LaunchTablet 1.1.0 起内置 Sparkle 自动更新，会定时检查 GitHub 上的新版本。
+发现更新后，Sparkle 会验证签名并引导下载和安装。
+也可以从菜单栏图标或应用菜单选择“检查更新…”手动检查。
+应用不包含遥测或统计分析；更新功能会访问 GitHub Releases。
+1.0.4 及更早版本尚未包含 Sparkle，需要先手动安装 1.1.0；之后的版本可在应用内更新。
 
 首次打开
 本安装包使用本地临时签名，尚未经过 Apple 开发者签名及公证。
@@ -53,7 +60,7 @@ Requires an Apple Silicon Mac running macOS 14 or later.
 5. Drag beside icons to reorder, onto folders to add, or hover over a folder to open it.
 6. Choose Settings → Grid area → Full screen, 14-inch (default), 16-inch, 24-inch, or 27-inch. Changes apply immediately and are saved; smaller screens scale down automatically. Full screen enlarges icons and labels with balanced margins, wider on the sides, and adapts to ultrawide and portrait displays.
 The menu bar icon provides show/hide and quit actions.
-LaunchTablet 1.0.4 uses an ad hoc signature and is not notarized. If macOS blocks a trusted copy, try opening it once, then use System Settings → Privacy & Security → Open Anyway.
+LaunchTablet 1.1.0 uses an ad hoc signature and is not notarized. If macOS blocks a trusted copy, try opening it once, then use System Settings → Privacy & Security → Open Anyway.
 Upgrades from the old Launchpad project name preserve the old layout file and write future changes to the LaunchTablet directory.
 
 Page animations can travel to the screen edges in Full screen mode. Other presets add one column of transition space on each side, within the physical screen bounds. Resting grids stay centered without revealing neighboring pages.

@@ -69,6 +69,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.applicationIconImage = LauncherIcon.image(size: 512)
         configureMenu()
+        UpdateChecker.shared.startIfAvailable()
         configureWindow()
         NotificationCenter.default.addObserver(self, selector: #selector(launcherResignedKey), name: NSWindow.didResignKeyNotification, object: window)
         NotificationCenter.default.addObserver(self, selector: #selector(menuTrackingBegan), name: NSMenu.didBeginTrackingNotification, object: nil)
@@ -228,6 +229,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(item)
         let about = applicationMenu.addItem(withTitle: model.text(.aboutApplication), action: #selector(showAbout), keyEquivalent: "")
         about.target = self
+        if UpdateChecker.shared.isAvailable {
+            let updates = applicationMenu.addItem(withTitle: model.text(.checkForUpdates), action: #selector(UpdateChecker.checkForUpdates(_:)), keyEquivalent: "")
+            updates.target = UpdateChecker.shared
+        }
         applicationMenu.addItem(.separator())
         let toggle = applicationMenu.addItem(withTitle: model.text(.toggleApplication), action: #selector(toggleLauncher), keyEquivalent: "")
         toggle.target = self
@@ -256,6 +261,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let menu = NSMenu()
         let toggle = menu.addItem(withTitle: model.text(.toggleApplication), action: #selector(toggleLauncher), keyEquivalent: "")
         toggle.target = self
+        if UpdateChecker.shared.isAvailable {
+            let updates = menu.addItem(withTitle: model.text(.checkForUpdates), action: #selector(UpdateChecker.checkForUpdates(_:)), keyEquivalent: "")
+            updates.target = UpdateChecker.shared
+        }
         menu.addItem(.separator())
         let quit = menu.addItem(withTitle: model.text(.quitApplication), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "")
         quit.target = NSApp

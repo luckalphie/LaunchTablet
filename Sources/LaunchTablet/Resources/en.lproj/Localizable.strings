@@ -59,6 +59,7 @@
 "saveFailed" = "Could not save the layout. Your changes remain in this session. %@";
 "shortcutUnavailable" = "The shortcut %@ is in use by another app. Choose another shortcut in Settings.";
 "aboutApplication" = "About LaunchTablet";
+"checkForUpdates" = "Check for Updates…";
 "toggleApplication" = "Show / Hide LaunchTablet";
 "menuSettings" = "Settings…";
 "editMenu" = "Edit";

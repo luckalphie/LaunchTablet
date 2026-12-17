@@ -59,6 +59,7 @@
 "saveFailed" = "排列暂时无法保存，当前窗口中的调整仍然保留。%@";
 "shortcutUnavailable" = "快捷键 %@ 已被其他程序占用，请在右下角设置中选择另一组。";
 "aboutApplication" = "关于 LaunchTablet";
+"checkForUpdates" = "检查更新…";
 "toggleApplication" = "打开 / 收起 LaunchTablet";
 "menuSettings" = "设置…";
 "editMenu" = "编辑";

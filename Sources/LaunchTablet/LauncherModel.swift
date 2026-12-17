@@ -49,6 +49,7 @@ final class LauncherModel: ObservableObject {
         }
     }
     @Published private(set) var isLoading = true
+    private var hasLoadedCatalog = false
     @Published private(set) var isLaunching = false
     @Published private(set) var hasCatalogWarning = false
     @Published private(set) var wallpaper: NSImage?
@@ -212,7 +213,8 @@ final class LauncherModel: ObservableObject {
         resetScroll()
         isPresented = true
         presentationID += 1
-        refreshApplications()
+        // 应用目录由 FSEvents 监听。已经有快照时直接展示，避免每次按快捷键都扫描所有 .app。
+        if !hasLoadedCatalog { refreshApplications() }
     }
 
     func prepareToHide() {
@@ -244,6 +246,7 @@ final class LauncherModel: ObservableObject {
                 self.hasCatalogWarning = !snapshot.inaccessibleRoots.isEmpty
                 self.applicationsByID = Dictionary(discovered.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
                 self.applications = discovered
+                self.hasLoadedCatalog = true
                 let oldLayout = self.layout
                 self.layout.reconcileApplications(discovered, removeMissing: snapshot.inaccessibleRoots.isEmpty)
                 if oldLayout != self.layout { self.persistLayout(markAsManual: false) }
@@ -266,7 +269,6 @@ final class LauncherModel: ObservableObject {
         refreshDebounce = Task { [weak self] in
             try? await Task.sleep(for: .milliseconds(600))
             guard !Task.isCancelled else { return }
-            self?.icons.clear()
             self?.refreshApplications()
         }
     }
@@ -402,14 +404,18 @@ final class LauncherModel: ObservableObject {
         }
         guard !isLaunching, let application = application(for: item) else { return }
         isLaunching = true
+        // 先开始收起动画，避免等待大型应用冷启动回调时让启动器停在屏幕上。
+        dismissRequested?()
         let configuration = NSWorkspace.OpenConfiguration()
         configuration.activates = true
         NSWorkspace.shared.openApplication(at: application.url, configuration: configuration) { [weak self] _, error in
             DispatchQueue.main.async {
                 guard let self else { return }
                 self.isLaunching = false
-                if let error { self.failure = .launchFailed(name: application.name, reason: error.localizedDescription) }
-                else { self.dismissRequested?() }
+                if let error {
+                    self.failure = .launchFailed(name: application.name, reason: error.localizedDescription)
+                    self.prepareToShow()
+                }
             }
         }
     }

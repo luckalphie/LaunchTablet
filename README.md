@@ -2,7 +2,7 @@
 
 [简体中文](README.zh-CN.md)
 
-A native macOS app launcher built with SwiftUI and AppKit, designed for large displays. The latest release is **1.0.4**; packaged builds target **Apple Silicon**, with a minimum deployment target of macOS 14. This page describes the current source; see the release notes for the published package.
+A native macOS app launcher built with SwiftUI and AppKit, designed for large displays. The latest release is **1.1.0**; packaged builds target **Apple Silicon**, with a minimum deployment target of macOS 14. This page describes the current source; see the release notes for the published package.
 
 This is an independent community project and is not affiliated with or endorsed by Apple. The interface supports English and Simplified Chinese, following the system by default with an instant language switch in Settings.
 
@@ -25,6 +25,7 @@ The preview renders the actual interface offscreen using sample apps, without pe
 - Apple apps appear first; third-party apps use an estimated installation order. Manual arrangements are preserved.
 - Starts in the background without showing a window. Pin LaunchTablet to the Dock and click its icon, or use **Control + Option + Space**, to show it on the display containing the pointer. As an accessory app, it does not add a running icon to the Dock automatically.
 - A menu bar icon provides access to show or hide LaunchTablet and quit the app.
+- Sparkle checks for signed updates automatically and adds **Check for Updates…** to the application and menu bar menus.
 
 ## Build and run
 
@@ -36,7 +37,10 @@ Use macOS with **Swift 6 or newer** and a matching macOS SDK. Scripts follow the
 | `sh scripts/test.sh` | Run Swift Testing checks |
 | `sh scripts/build-app.sh` | Build `dist/LaunchTablet.app` for arm64 |
 | `sh scripts/build-dmg.sh` | Build a DMG and SHA-256 checksum in `dist/` |
+| `sh scripts/prepare-update.sh` | Build the signed Sparkle ZIP and `appcast.xml` |
 | `sh scripts/export-preview.sh` | Render the documentation preview using isolated sample data |
+
+Versioning follows WebHub's three-part scheme: new features increment the second number (for example 1.0.4 → 1.1.0), and bug fixes increment the third (for example 1.1.0 → 1.1.1). `CFBundleShortVersionString` and `CFBundleVersion` share the same value. Set `LAUNCHTABLET_VERSION` to stamp another version into a local build.
 
 If your compiler and SDK do not match, select a compatible developer tools installation with `DEVELOPER_DIR`; optionally supply `SDKROOT`. Complete any required Xcode first-launch setup yourself.
 
@@ -48,7 +52,13 @@ The internal secondary-display test build is produced by `sh scripts/build-app.s
 
 Download the DMG and optional SHA-256 checksum from [GitHub Releases](https://github.com/luckalphie/LaunchTablet/releases/latest). Open the DMG, drag LaunchTablet into Applications, eject the image, and launch the installed copy. Quit the previous version before replacing it.
 
-The 1.0.4 package is ad hoc signed and **not notarized**. macOS may block a downloaded copy; after trying to open it, use **System Settings → Privacy & Security → Open Anyway** if you trust the sender. There is no need to disable system security.
+The 1.1.0 package is ad hoc signed and **not notarized**. macOS may block a downloaded copy; after trying to open it, use **System Settings → Privacy & Security → Open Anyway** if you trust the sender. There is no need to disable system security.
+
+## Automatic updates
+
+Starting with 1.1.0, LaunchTablet embeds Sparkle 2.9.6 and checks the signed update feed at `https://github.com/luckalphie/LaunchTablet/releases/latest/download/appcast.xml`. When a new version is available, Sparkle verifies its EdDSA signature and guides you through downloading and installing it. The same check is available from **Check for Updates…** in the application menu and menu bar menu. Test builds use a separate bundle identifier and do not run the updater.
+
+The 1.0.4 and earlier packages do not contain Sparkle, so install 1.1.0 manually once. Later updates can be installed from inside the app. To publish an update, build the intended version, run `sh scripts/prepare-update.sh` on a Mac holding Sparkle's `cn.webhub.updates` signing key, and upload both `LaunchTablet-<version>.zip` and `appcast.xml` from `dist/update-<version>/` to the matching GitHub release. Keep the private signing key backed up; losing it prevents existing installations from trusting future updates.
 
 ## Status and limitations
 
@@ -66,7 +76,7 @@ When upgrading from the old Launchpad project name, LaunchTablet reads the old l
 
 ## Privacy
 
-The app reads local app metadata and icons for display and search, and the current display's wallpaper for its blurred background. It contains no networking, telemetry, or analytics code.
+The app reads local app metadata and icons for display and search, and the current display's wallpaper for its blurred background. Sparkle contacts GitHub Releases for update metadata and downloads; the app contains no telemetry or analytics.
 
 Layout, folder names, hidden apps, and observed installation dates are stored in `~/Library/Application Support/LaunchTablet/layout.json`. Shortcut, interface language, and grid area preferences use macOS user defaults. Changing the grid area does not rewrite your arrangement. Apps without a bundle identifier use their local path as an ID, so review layout files before sharing them in an issue.
 
@@ -76,4 +86,4 @@ Carbon registers the selected global shortcut; other keyboard and scroll handlin
 
 See [Contributing](CONTRIBUTING.md) and the [Java developer guide](docs/开发导读.md), currently in Chinese. The project is licensed under the [MIT License](LICENSE).
 
-Build products, local Xcode workspace state, and the `dist/` directory are excluded from Git. Publish downloadable DMGs and checksums through GitHub Releases.
+Build products, local Xcode workspace state, and the `dist/` directory are excluded from Git. Publish DMGs, checksums, Sparkle ZIP archives, and `appcast.xml` through GitHub Releases.

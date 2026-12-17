@@ -201,7 +201,13 @@ enum ApplicationCatalog {
         // 系统应用常用 InfoPlist.loctable；第三方应用通常使用各语言目录中的 InfoPlist.strings。
         let tableURL = resources.appendingPathComponent("InfoPlist.loctable")
         let table = (try? Data(contentsOf: tableURL)).flatMap { try? PropertyListSerialization.propertyList(from: $0, format: nil) } as? [String: [String: String]] ?? [:]
-        let directories = (try? FileManager.default.contentsOfDirectory(at: resources, includingPropertiesForKeys: nil)) ?? []
+        let supportedLanguages = Set(["zh-hans", "zh-cn", "zh-sg", "zh", "en", "en-us", "en-gb"])
+        let directories = ((try? FileManager.default.contentsOfDirectory(at: resources, includingPropertiesForKeys: nil)) ?? [])
+            .filter { directory in
+                guard directory.pathExtension.lowercased() == "lproj" else { return false }
+                let language = directory.deletingPathExtension().lastPathComponent.lowercased().replacingOccurrences(of: "_", with: "-")
+                return supportedLanguages.contains(language)
+            }
         var values = table
         for directory in directories where directory.pathExtension.lowercased() == "lproj" {
             let stringsURL = directory.appendingPathComponent("InfoPlist.strings")

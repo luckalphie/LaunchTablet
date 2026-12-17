@@ -32,7 +32,7 @@ enum TextKey: String, CaseIterable {
     case refreshApplications, manualArrangement, defaultArrangement, resetArrangement, resetConfirmation, resetButton, cancel, resetExplanation
     case hiddenApplications, noHiddenApplications, restoreApplication, organizationHelp, quitApplication
     case shortcutDisabled, spaceKey, invalidLayout, inaccessibleApplications, launchFailed, saveFailed, shortcutUnavailable
-    case aboutApplication, toggleApplication, menuSettings, editMenu, undo, cut, copy, paste, selectAll
+    case aboutApplication, checkForUpdates, toggleApplication, menuSettings, editMenu, undo, cut, copy, paste, selectAll
     case utilitiesCategory, gamesCategory, otherCategory, secondaryTestName
 }
 
